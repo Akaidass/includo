@@ -1618,7 +1618,7 @@ let AI=null,TTS=null,DICT=null;
 const INCLUDO_AI_URL='https://includo-ai.aida-pvl-2019.workers.dev';
 function workerAI(){
  const call=async(input,o)=>{o=o||{};const msgs=typeof input==='string'?[{role:'user',content:input}]:input;
-  const r=await fetch(INCLUDO_AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs.slice(-12)}),signal:o.signal});
+  const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),60000);if(o.signal)o.signal.addEventListener('abort',()=>ac.abort());let r;try{r=await fetch(INCLUDO_AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs.slice(-12)}),signal:ac.signal})}catch(e){throw {code:'error'}}finally{clearTimeout(tm)}
   if(r.status===429)throw {code:'rate_limited'};if(!r.ok)throw {code:'error'};
   const j=await r.json();const text=String(j.text||'').trim();if(!text)throw {code:'error'};if(o.onText)o.onText({text});return {text,truncated:false}};
  call.json=async(input,o)=>{const r=await call(input+'\n\nТек JSON қайтар, басқа мәтінсіз.',o);const t=r.text.replace(/^```(?:json)?|```$/gm,'').trim();return JSON.parse(t.slice(t.search(/[\[{]/)))};
